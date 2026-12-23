@@ -26,7 +26,7 @@ export async function POST(request: Request) {
         fechaIngreso: new Date().toISOString()
       }
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Error interno al procesar la solicitud de admisión.' },
       { status: 500 }
