@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 
 export default function AdminPage() {
-  const [materiaFiltro, setMateriaFiltro] = useState('Todas');
   const [anuncio, setAnuncio] = useState('');
   const [anuncioPublicado, setAnuncioPublicado] = useState(false);
 
