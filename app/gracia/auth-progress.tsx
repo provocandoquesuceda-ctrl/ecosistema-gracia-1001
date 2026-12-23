@@ -60,7 +60,9 @@ export default function GraciaAuthProgress({ benefitCode }: { benefitCode: strin
 
     try {
       const firebase = getFirebaseClient();
-      setClient(firebase);
+      queueMicrotask(() => {
+        if (active) setClient(firebase);
+      });
 
       setPersistence(firebase.auth, browserLocalPersistence)
         .then(() => {
@@ -108,8 +110,11 @@ export default function GraciaAuthProgress({ benefitCode }: { benefitCode: strin
           }
         });
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : 'Firebase no está configurado.');
-      setAuthReady(true);
+      queueMicrotask(() => {
+        if (!active) return;
+        setAuthError(error instanceof Error ? error.message : 'Firebase no está configurado.');
+        setAuthReady(true);
+      });
     }
 
     return () => {
@@ -120,12 +125,14 @@ export default function GraciaAuthProgress({ benefitCode }: { benefitCode: strin
 
   useEffect(() => {
     if (!client || !user) {
-      setProgressStatus(null);
-      setProgressReady(!user);
+      queueMicrotask(() => {
+        setProgressStatus(null);
+        setProgressReady(!user);
+      });
       return;
     }
 
-    setProgressReady(false);
+    queueMicrotask(() => setProgressReady(false));
     const progressRef = doc(client.db, 'users', user.uid, 'progress', benefitCode);
 
     return onSnapshot(
